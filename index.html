@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pietro Stadnik — Content Director & Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<style>
+:root{
+  --bg:#0C0A0B; --ink:#F2EAE6; --muted:#938a86;
+  --green:#FF6A3D; --violet:#FF2E88; --coral:#FFC24B; --cream:#F2EAE6;
+  --line:rgba(242,234,230,.09);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:"Inter",sans-serif;font-weight:300;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+body.loading{overflow:hidden;}
+a{color:inherit;text-decoration:none;}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(28px,5vw,72px);position:relative;z-index:3;}
+
+/* animated mesh-gradient background + grain */
+#mesh{position:fixed;inset:0;z-index:0;pointer-events:none;filter:blur(70px) saturate(130%);opacity:.75;}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 110% at 50% 0%,transparent 55%,rgba(0,0,0,.6));}
+
+.cursor{position:fixed;top:0;left:0;width:30px;height:30px;border:1px solid rgba(244,241,234,.55);border-radius:50%;
+  pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s;mix-blend-mode:difference;}
+.cursor.big{width:68px;height:68px;background:rgba(244,241,234,.08);}
+@media(hover:none){.cursor{display:none;}}
+
+.pre{position:fixed;inset:0;background:var(--bg);z-index:9998;display:flex;align-items:center;justify-content:center;}
+.pre .count{font-family:"Instrument Serif";font-size:clamp(70px,16vw,200px);line-height:1;font-style:italic;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;justify-content:space-between;align-items:center;
+  padding:24px 32px;mix-blend-mode:difference;}
+nav .brand{font-family:"Space Grotesk";font-weight:500;letter-spacing:.5px;font-size:14px;}
+nav .menu{display:flex;gap:30px;font-size:13px;font-weight:400;}
+nav .menu a{opacity:.7;transition:.2s;}
+nav .menu a:hover{opacity:1;}
+@media(max-width:720px){nav .menu{display:none;}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:130px 0 80px;}
+.hero .kick{font-family:"Space Grotesk";font-size:12px;letter-spacing:5px;color:var(--muted);text-transform:uppercase;margin-bottom:26px;font-weight:400;}
+.hero .name{font-family:"Instrument Serif";font-weight:400;font-size:clamp(76px,18vw,280px);line-height:.82;letter-spacing:-3px;}
+.hero .name .sur{display:block;font-style:italic;letter-spacing:-2px;
+  background:linear-gradient(95deg,var(--green) 0%,var(--violet) 48%,var(--coral) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% auto;}
+.hero .tag{font-family:"Space Grotesk";font-weight:300;font-size:clamp(17px,2.2vw,26px);color:var(--ink);margin-top:30px;letter-spacing:.2px;opacity:.92;}
+.hero .sub{max-width:500px;margin-top:22px;color:var(--muted);font-size:clamp(14px,1.3vw,16px);line-height:1.7;font-weight:300;}
+.hero .scroll{margin-top:52px;font-family:"Space Grotesk";font-size:11px;letter-spacing:3px;color:var(--muted);font-weight:400;}
+
+/* vertical section dividers */
+section{position:relative;z-index:3;padding:clamp(100px,14vw,180px) 0;}
+#work{padding-top:clamp(110px,13vw,170px);}
+#about{padding-top:clamp(110px,13vw,170px);}
+.label{font-family:"Space Grotesk";font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:40px;font-weight:400;}
+
+.h2{font-family:"Instrument Serif";font-weight:400;font-size:clamp(40px,7vw,88px);line-height:.98;letter-spacing:-.5px;}
+.h2 .it{font-style:italic;}
+
+/* STATS — pinned, authentic type */
+.stats-sec{min-height:100vh;display:flex;align-items:center;}
+.stats-wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:0;width:100%;}
+.stat{padding:40px 40px;}
+.stat .n{font-family:"Instrument Serif";font-weight:400;font-size:clamp(52px,8vw,110px);line-height:.9;letter-spacing:-2px;}
+.stat .n .u{font-style:italic;}
+.stat .l{font-family:"Space Grotesk";font-size:12.5px;color:var(--muted);letter-spacing:1px;margin-top:14px;font-weight:400;}
+.stat.g .n{color:var(--green);} .stat.v .n{color:var(--violet);} .stat.c .n{color:var(--coral);}
+@media(max-width:700px){.stats-wrap{grid-template-columns:1fr;}.stat{padding:28px 8px;}}
+
+/* reels */
+.reels{display:flex;gap:16px;margin-top:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:16px;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;}
+.reels::-webkit-scrollbar{height:6px;}
+.reels::-webkit-scrollbar-thumb{background:var(--muted);border-radius:10px;}
+.reel{position:relative;flex:0 0 clamp(220px,24vw,300px);scroll-snap-align:start;aspect-ratio:9/16;border-radius:10px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(170deg,#141414,#0a0a0a);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;cursor:pointer;transition:flex-basis .5s cubic-bezier(.2,.7,.2,1),transform .4s;}
+.reel:hover{transform:translateY(-8px) scale(1.03);z-index:5;box-shadow:0 20px 50px rgba(0,0,0,.5);border-color:rgba(255,106,61,.5);}
+.reel .idx{position:absolute;top:15px;left:18px;font-family:"Instrument Serif";font-style:italic;font-size:18px;color:var(--ink);opacity:.8;z-index:3;}
+.reel .glow{position:absolute;inset:0;opacity:.4;transition:.5s;}
+.reel:nth-child(3n+1) .glow{background:radial-gradient(80% 60% at 50% 20%,rgba(29,185,84,.35),transparent 62%);}
+.reel:nth-child(3n+2) .glow{background:radial-gradient(80% 60% at 50% 20%,rgba(142,124,255,.35),transparent 62%);}
+.reel:nth-child(3n) .glow{background:radial-gradient(80% 60% at 50% 20%,rgba(255,94,58,.32),transparent 62%);}
+.reel:hover .glow{opacity:.9;}
+.reel .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.92);width:52px;height:52px;border:1px solid rgba(244,241,234,.45);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.4s;z-index:3;}
+.reel:hover .play{transform:translate(-50%,-50%) scale(1);background:rgba(244,241,234,.12);}
+.reel .play svg{width:16px;height:16px;margin-left:3px;fill:var(--ink);}
+.reel .t{font-family:"Space Grotesk";font-weight:500;font-size:16px;position:relative;z-index:3;}
+.reel .d{font-size:12px;color:#bdbbb4;margin-top:5px;position:relative;z-index:3;line-height:1.45;font-weight:300;}
+.reel .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px;position:relative;z-index:3;}
+.reel .chips span{font-family:"Space Grotesk";font-size:10px;color:#d3d1ca;background:rgba(255,255,255,.06);padding:3px 8px;border-radius:20px;font-weight:400;}
+
+/* work */
+.work{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:10px;}
+.w{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.015);
+  padding:34px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;transition:.4s;}
+.w:hover{border-color:rgba(244,241,234,.22);background:rgba(255,255,255,.04);transform:translateY(-4px);}
+.w .cat{font-family:"Space Grotesk";font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:400;}
+.w .wt{font-family:"Instrument Serif";font-weight:400;font-size:clamp(22px,2.6vw,32px);line-height:1.05;margin-top:auto;}
+.w .wd{color:var(--muted);font-size:13.5px;margin-top:12px;line-height:1.55;font-weight:300;}
+.w.big{grid-column:span 7;min-height:340px;}
+.w.sm{grid-column:span 5;}
+.w.third{grid-column:span 4;}
+@media(max-width:820px){.w,.w.big,.w.sm,.w.third{grid-column:span 12;}}
+.w.shot{padding:0;}
+.w.shot .wimg{position:absolute;inset:0;background-size:cover;background-position:top center;opacity:.28;transition:opacity .5s,transform 1.2s cubic-bezier(.2,.7,.2,1);transform:scale(1.05);}
+.w.shot:hover .wimg{opacity:.5;transform:scale(1);}
+.w.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,9,11,.92) 20%,rgba(10,9,11,.45));}
+.w.shot .wbody{position:relative;z-index:2;padding:34px;display:flex;flex-direction:column;justify-content:space-between;height:100%;min-height:inherit;}
+
+/* about */
+.about{display:grid;grid-template-columns:1.3fr .7fr;gap:60px;align-items:center;margin-top:30px;}
+.about .big{font-family:"Instrument Serif";font-weight:400;font-size:clamp(28px,3.6vw,52px);line-height:1.2;letter-spacing:-.4px;}
+.about .big .it{font-style:italic;color:var(--green);}
+@media(max-width:820px){.about{grid-template-columns:1fr;gap:34px;}}
+.about-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:64px;}
+.acard{border:1px solid var(--line);border-radius:12px;padding:28px;background:rgba(255,255,255,.015);transition:.4s;}
+.acard:hover{border-color:rgba(255,106,61,.4);background:rgba(255,106,61,.04);}
+.acard .lab{font-family:"Space Grotesk";color:var(--ink);font-weight:500;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.acard p{color:var(--muted);font-size:14px;line-height:1.7;font-weight:300;}
+@media(max-width:780px){.about-cards{grid-template-columns:1fr;margin-top:40px;}}
+.about-photo{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/5;max-width:400px;justify-self:end;}
+.about-photo img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);mix-blend-mode:luminosity;transition:filter .6s,transform 1.2s cubic-bezier(.2,.7,.2,1);transform:scale(1.04);}
+.about-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,rgba(255,106,61,.55),rgba(255,46,136,.5) 55%,rgba(255,194,75,.35));mix-blend-mode:color;pointer-events:none;transition:opacity .6s;}
+.about-photo:hover img{filter:grayscale(0) contrast(1);mix-blend-mode:normal;transform:scale(1);}
+.about-photo:hover::after{opacity:0;}
+
+/* contact */
+.contact{text-align:center;}
+.contact .big{font-family:"Instrument Serif";font-weight:400;font-size:clamp(56px,12vw,170px);line-height:.92;letter-spacing:-1px;padding-top:60px;}
+.contact .big .it{font-style:italic;}
+.contact a.mail{display:inline-block;margin-top:30px;font-family:"Space Grotesk";font-weight:300;font-size:clamp(16px,2.2vw,22px);border-bottom:1px solid var(--muted);padding-bottom:5px;}
+.contact .row{display:flex;gap:28px;justify-content:center;margin-top:46px;flex-wrap:wrap;color:var(--muted);font-family:"Space Grotesk";font-size:13px;font-weight:400;}
+.contact .row a:hover{color:var(--ink);}
+
+.reveal{opacity:0;transform:translateY(46px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1);}
+.reveal.in{opacity:1;transform:none;}
+footer{padding:60px 0 38px;color:var(--muted);font-family:"Space Grotesk";font-size:12px;text-align:center;position:relative;z-index:3;font-weight:400;}
+
+/* clickable cursor hint */
+.reel,.w{cursor:pointer;}
+
+/* affordance: View details chip on cards + reels */
+.w,.reel{position:relative;}
+.viewmore{position:absolute;top:16px;right:16px;z-index:6;font-family:"Space Grotesk";font-size:10.5px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--ink);background:rgba(10,9,11,.5);border:1px solid rgba(244,241,234,.25);padding:6px 11px;border-radius:30px;
+  opacity:0;transform:translateY(-4px);transition:.3s;backdrop-filter:blur(3px);pointer-events:none;}
+.w:hover .viewmore,.reel:hover .viewmore{opacity:1;transform:none;}
+
+/* rich case heroes inside modal */
+.modal .hero.rich{height:clamp(380px,46vw,480px);overflow:hidden;background:#0c0a0e;}
+.caseHero{position:relative;width:100%;height:100%;overflow:hidden;}
+.ch-bg{position:absolute;inset:0;}
+.ch-portal .ch-bg{background:radial-gradient(90% 90% at 25% 10%,rgba(255,106,61,.55),transparent 60%),radial-gradient(80% 80% at 90% 80%,rgba(255,46,136,.45),transparent 60%),#120a10;}
+.ch-blog .ch-bg{background:radial-gradient(90% 90% at 80% 10%,rgba(255,46,136,.45),transparent 60%),radial-gradient(80% 80% at 10% 90%,rgba(255,194,75,.4),transparent 60%),#12090d;}
+.ch-email .ch-bg{background:radial-gradient(90% 90% at 20% 15%,rgba(255,194,75,.45),transparent 60%),radial-gradient(80% 80% at 85% 85%,rgba(255,106,61,.45),transparent 60%),#120b09;}
+.caseHero::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.06;mix-blend-mode:overlay;}
+/* portal phones */
+.ch-portal .phones{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:-20px;}
+.ch-portal .ph{width:130px;border-radius:18px;overflow:hidden;border:4px solid #0a0a0a;box-shadow:0 18px 40px rgba(0,0,0,.45);background:#fff;}
+.ch-portal .ph img{display:block;width:100%;}
+.ch-portal .ph-a{transform:translate(70px,18px) rotate(-8deg);opacity:.9;}
+.ch-portal .ph-b{transform:translateY(-10px);z-index:3;}
+.ch-portal .ph-c{transform:translate(-70px,18px) rotate(8deg);opacity:.9;}
+.anim-in .ch-portal .ph-a{animation:pha .9s cubic-bezier(.2,.7,.2,1) both;}
+.anim-in .ch-portal .ph-b{animation:phb .9s .08s cubic-bezier(.2,.7,.2,1) both;}
+.anim-in .ch-portal .ph-c{animation:phc .9s .16s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes pha{from{transform:translate(0,40px) rotate(0);opacity:0}to{transform:translate(70px,18px) rotate(-8deg);opacity:.9}}
+@keyframes phb{from{transform:translateY(40px);opacity:0}to{transform:translateY(-10px);opacity:1}}
+@keyframes phc{from{transform:translate(0,40px) rotate(0);opacity:0}to{transform:translate(-70px,18px) rotate(8deg);opacity:.9}}
+.ch-badge{position:absolute;left:28px;bottom:24px;font-family:"Space Grotesk";font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fff;opacity:.85;}
+.p2-tag{position:absolute;left:30px;bottom:20px;font-family:"Space Grotesk";font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#fff;opacity:.78;z-index:6;}
+@media(max-width:640px){.p2-tag{font-size:9.5px;left:18px;bottom:14px;right:14px;}}
+/* Portal — campaign case, labeled pieces */
+@keyframes artL{from{opacity:0;transform:translate(-30px,10px)}to{opacity:1;transform:none}}
+@keyframes artR{from{opacity:0;transform:translate(26px,10px)}to{opacity:1;transform:none}}
+.ch-portal4{position:relative;width:100%;height:100%;overflow:hidden;background:#0c0916;}
+.ch-portal4 .p4-bg{position:absolute;inset:0;background:radial-gradient(85% 80% at 22% 10%,rgba(255,106,61,.26),transparent 58%),radial-gradient(80% 80% at 90% 92%,rgba(255,46,136,.22),transparent 58%),linear-gradient(160deg,#141225 0%,#0d0a14 70%);}
+.ch-portal4 .p4-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#121016 1%,transparent 38%);}
+.ch-portal4 img{display:block;width:100%;}
+.ch-portal4 .p4-logo{position:absolute;top:22px;left:30px;z-index:5;width:148px;background:#fff;border-radius:9px;padding:9px 12px;box-shadow:0 10px 26px rgba(0,0,0,.4);}
+.anim-in .ch-portal4 .p4-logo{animation:artL .7s both;}
+.ch-portal4 .p4-wrap{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,38px);padding:70px 36px 44px;}
+.ch-portal4 figure{margin:0;}
+.ch-portal4 figcaption{font-family:"Space Grotesk";font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#b7b1c4;text-align:center;margin-top:9px;}
+/* app phones */
+.ch-portal4 .p4-app{position:relative;}
+.ch-portal4 .p4-phones{position:relative;height:clamp(200px,24vw,250px);}
+.ch-portal4 .p4-ph{position:absolute;top:0;left:50%;width:clamp(100px,13vw,132px);border-radius:16px;overflow:hidden;border:4px solid #0a0a0a;box-shadow:0 22px 48px rgba(0,0,0,.6);background:#fff;}
+.ch-portal4 .p4-ph.a{transform:translateX(-116%) translateY(16px) rotate(-9deg);}
+.ch-portal4 .p4-ph.b{transform:translateX(-50%) translateY(-6px);z-index:3;}
+.ch-portal4 .p4-ph.c{transform:translateX(16%) translateY(16px) rotate(9deg);}
+.anim-in .ch-portal4 .p4-ph.a{animation:p4a .8s .12s cubic-bezier(.2,.7,.2,1) both;}
+.anim-in .ch-portal4 .p4-ph.b{animation:p4b .8s .2s cubic-bezier(.2,.7,.2,1) both;}
+.anim-in .ch-portal4 .p4-ph.c{animation:p4c .8s .28s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes p4a{from{opacity:0;transform:translateX(-50%) translateY(40px)}to{opacity:1;transform:translateX(-116%) translateY(16px) rotate(-9deg)}}
+@keyframes p4b{from{opacity:0;transform:translateX(-50%) translateY(40px)}to{opacity:1;transform:translateX(-50%) translateY(-6px)}}
+@keyframes p4c{from{opacity:0;transform:translateX(-50%) translateY(40px)}to{opacity:1;transform:translateX(16%) translateY(16px) rotate(9deg)}}
+/* pieces grid */
+.ch-portal4 .p4-pieces{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.6vw,16px);}
+.ch-portal4 .p4-pc .p4-img{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);aspect-ratio:16/10;}
+.ch-portal4 .p4-pc .p4-img img{width:100%;height:100%;object-fit:cover;object-position:top center;}
+.anim-in .ch-portal4 .p4-pc{animation:artR .6s both;}
+.anim-in .ch-portal4 .p4-pc:nth-child(1){animation-delay:.2s}
+.anim-in .ch-portal4 .p4-pc:nth-child(2){animation-delay:.27s}
+.anim-in .ch-portal4 .p4-pc:nth-child(3){animation-delay:.34s}
+.anim-in .ch-portal4 .p4-pc:nth-child(4){animation-delay:.41s}
+@media(max-width:700px){.ch-portal4 .p4-wrap{grid-template-columns:1fr;gap:20px;padding:64px 24px 36px;}.ch-portal4 .p4-logo{width:120px;}}
+/* blog article card */
+.ch-blog .artcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-2deg);width:320px;background:#15121a;border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5);}
+.ch-blog .artcat{font-family:"Space Grotesk";font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--coral);}
+.ch-blog .arttitle{font-family:"Instrument Serif";font-size:22px;line-height:1.1;color:#f2eae6;margin:8px 0 12px;}
+.ch-blog .artby{font-size:11px;color:#9a938e;display:flex;align-items:center;gap:7px;}
+.ch-blog .artby .dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--coral),var(--violet));}
+.ch-blog .artlines{margin-top:14px;display:flex;flex-direction:column;gap:6px;}
+.ch-blog .artlines i{height:5px;border-radius:3px;background:rgba(255,255,255,.1);width:100%;}
+.ch-blog .ch-metric{position:absolute;right:28px;bottom:24px;text-align:right;}
+.ch-blog .ch-metric b{font-family:"Instrument Serif";font-size:26px;color:#fff;display:block;}
+.ch-blog .ch-metric span{font-size:10.5px;color:rgba(255,255,255,.7);letter-spacing:.5px;}
+/* Blog case (rich, with SEO chart) */
+.ch-blog2{position:relative;width:100%;height:100%;overflow:hidden;background:#100a0e;}
+.ch-blog2 .b2-bg{position:absolute;inset:0;background:radial-gradient(80% 90% at 15% 15%,rgba(255,46,136,.3),transparent 55%),radial-gradient(80% 80% at 90% 90%,rgba(255,194,75,.28),transparent 55%),linear-gradient(to top,#121016 2%,transparent 55%);}
+.ch-blog2 .b2-grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:22px;padding:30px 34px 48px;}
+.ch-blog2 .b2-left{display:flex;flex-direction:column;gap:14px;}
+.ch-blog2 .b2-chartcard{background:rgba(18,16,22,.72);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px 16px 12px;backdrop-filter:blur(4px);box-shadow:0 16px 40px rgba(0,0,0,.4);}
+.ch-blog2 .b2-chartlabel{font-family:"Space Grotesk";font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.ch-blog2 .seochart{width:100%;height:auto;display:block;}
+.anim-in .ch-blog2 .seochart path:nth-of-type(2){stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.3s .2s ease forwards;}
+@keyframes draw{to{stroke-dashoffset:0;}}
+.ch-blog2 .b2-chartfoot{display:flex;align-items:baseline;gap:8px;margin-top:6px;}
+.ch-blog2 .b2-chartfoot b{font-family:"Instrument Serif";font-size:22px;color:#fff;}
+.ch-blog2 .b2-chartfoot span{font-size:10.5px;color:var(--muted);}
+.ch-blog2 .b2-kpis{display:flex;gap:10px;}
+.ch-blog2 .b2-kpi{flex:1;background:rgba(18,16,22,.55);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px;}
+.ch-blog2 .b2-kpi b{display:block;font-family:"Instrument Serif";font-size:17px;color:#fff;line-height:1.1;}
+.ch-blog2 .b2-kpi span{font-size:9.5px;color:var(--muted);letter-spacing:.3px;}
+.ch-blog2 .b2-right{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 48px rgba(0,0,0,.5);transform:rotate(1.5deg);}
+.ch-blog2 .b2-right img{display:block;width:100%;}
+.anim-in .ch-blog2 .b2-right{animation:artR .8s .25s cubic-bezier(.2,.7,.2,1) both;}
+@media(max-width:640px){.ch-blog2 .b2-grid{grid-template-columns:1fr;}.ch-blog2 .b2-right{display:none;}}
+/* Rebrand case — before / after (big, equal, duotone) */
+.ch-web3{position:relative;width:100%;height:100%;overflow:hidden;background:#0a0d14;}
+.ch-web3 .w3-bg{position:absolute;inset:0;background:radial-gradient(85% 80% at 15% 12%,rgba(40,58,96,.85),transparent 60%),radial-gradient(85% 85% at 90% 92%,rgba(255,106,61,.26),transparent 58%),linear-gradient(160deg,#121d32 0%,#0c111c 62%,#121016 100%);}
+.ch-web3 .w3-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#121016 1%,transparent 38%);}
+.ch-web3 .w3-row{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,30px);padding:26px 30px 44px;}
+.ch-web3 figure{position:relative;margin:0;display:flex;flex-direction:column;gap:11px;flex:1 1 0;min-width:0;max-width:46%;}
+.ch-web3 .w3-tag{font-family:"Space Grotesk";font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#8097bb;font-weight:500;text-align:center;}
+.ch-web3 .w3-tag.hot{color:var(--coral);}
+.ch-web3 .w3-shot{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 28px 64px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.1);aspect-ratio:16/10;}
+.ch-web3 .w3-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;}
+/* duotone overlays reinforce the cold/warm story and hide softness */
+.ch-web3 .w3-shot.cold::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(32,46,78,.35),rgba(10,14,24,.5));mix-blend-mode:multiply;}
+.ch-web3 .w3-shot.warm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,106,61,.16),rgba(255,46,136,.14));mix-blend-mode:overlay;}
+.ch-web3 .w3-shot.warm{box-shadow:0 30px 70px rgba(0,0,0,.64),0 0 0 1px rgba(255,106,61,.3);}
+.ch-web3 .w3-arrow{font-size:28px;color:var(--coral);opacity:.9;flex:0 0 auto;align-self:center;margin-top:20px;}
+.anim-in .ch-web3 figure:first-child{animation:w2L .9s cubic-bezier(.2,.7,.2,1) both;}
+.anim-in .ch-web3 .w3-arrow{animation:fadein .6s .3s both;}
+.anim-in .ch-web3 figure:last-child{animation:w2R .9s .12s cubic-bezier(.2,.7,.2,1) both;}
+@keyframes w2L{from{opacity:0;transform:translate(-24px,22px)}to{opacity:1;transform:none}}
+@keyframes w2R{from{opacity:0;transform:translate(24px,22px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:.9}}
+@media(max-width:640px){.ch-web3 .w3-arrow{display:none;}.ch-web3 .w3-row{flex-direction:column;gap:14px;}.ch-web3 figure{max-width:82%;}}
+/* Email + LP case */
+.ch-email2{position:relative;width:100%;height:100%;overflow:hidden;background:#100b08;}
+.ch-email2 .e2-bg{position:absolute;inset:0;background:radial-gradient(80% 90% at 20% 15%,rgba(255,194,75,.32),transparent 55%),radial-gradient(80% 80% at 88% 92%,rgba(255,106,61,.3),transparent 55%),linear-gradient(to top,#121016 2%,transparent 55%);}
+.ch-email2 .e2-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:0;}
+.ch-email2 .e2-lp{width:280px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 55px rgba(0,0,0,.5);transform:rotate(-3deg) translateX(26px);z-index:2;}
+.anim-in .ch-email2 .e2-lp{animation:artL .8s .1s cubic-bezier(.2,.7,.2,1) both;}
+.ch-email2 .e2-lptop{background:#0E1A2B;padding:12px 16px;}
+.ch-email2 .e2-brand{font-family:"Space Grotesk";font-weight:600;color:#fff;letter-spacing:1px;font-size:13px;}
+.ch-email2 .e2-lpbody{padding:16px 18px 20px;}
+.ch-email2 .e2-lph{font-family:"Space Grotesk";font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#E3701F;}
+.ch-email2 .e2-lpsub{font-family:"Archivo","Inter",sans-serif;font-weight:700;color:#14233a;font-size:16px;line-height:1.2;margin:7px 0 14px;}
+.ch-email2 .e2-field{height:30px;border-radius:7px;background:#eef1f5;border:1px solid #e0e4ea;margin-bottom:9px;}
+.ch-email2 .e2-lpbtn{background:linear-gradient(90deg,#FF6A3D,#ff8a3d);color:#fff;text-align:center;padding:10px;border-radius:7px;font-family:"Space Grotesk";font-weight:600;font-size:12px;margin-top:4px;}
+.ch-email2 .e2-mail{width:270px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 24px 55px rgba(0,0,0,.55);transform:rotate(3deg) translateX(-26px);z-index:1;}
+.anim-in .ch-email2 .e2-mail{animation:artR .8s .18s cubic-bezier(.2,.7,.2,1) both;}
+.ch-email2 .e2-mailtop{background:#f1efea;padding:9px 13px;display:flex;gap:6px;}
+.ch-email2 .mdot{width:10px;height:10px;border-radius:50%;}
+.ch-email2 .mdot.r{background:#ff5f57}.ch-email2 .mdot.y{background:#febc2e}.ch-email2 .mdot.g{background:#28c840}
+.ch-email2 .e2-mailbody{padding:18px 18px 22px;}
+.ch-email2 .e2-brand2{font-family:"Space Grotesk";font-weight:600;color:#E3701F;letter-spacing:1px;font-size:13px;}
+.ch-email2 .e2-mh{font-family:"Archivo","Inter",sans-serif;font-weight:700;color:#141414;font-size:17px;line-height:1.2;margin:10px 0 12px;}
+.ch-email2 .e2-mp{display:flex;flex-direction:column;gap:6px;margin-bottom:15px;}
+.ch-email2 .e2-mp i{height:6px;border-radius:3px;background:#e7e4df;width:100%;}
+.ch-email2 .e2-mbtn{background:linear-gradient(90deg,#FF6A3D,#ff8a3d);color:#fff;text-align:center;padding:10px;border-radius:7px;font-family:"Space Grotesk";font-weight:500;font-size:12px;}
+@media(max-width:640px){.ch-email2 .e2-mail{display:none;}.ch-email2 .e2-lp{transform:rotate(-2deg);}}
+/* email card */
+.ch-email .mailcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(1.5deg);width:330px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 22px 55px rgba(0,0,0,.5);}
+.ch-email .mailtop{background:#f1efea;padding:10px 14px;display:flex;gap:7px;}
+.ch-email .mdot{width:11px;height:11px;border-radius:50%;}
+.ch-email .mdot.r{background:#ff5f57}.ch-email .mdot.y{background:#febc2e}.ch-email .mdot.g{background:#28c840}
+.ch-email .mailbody{padding:22px 22px 26px;}
+.ch-email .mailbrand{font-family:"Space Grotesk";font-weight:600;letter-spacing:1px;color:#E3701F;font-size:14px;}
+.ch-email .mailh{font-family:"Archivo","Inter",sans-serif;font-weight:700;color:#141414;font-size:19px;line-height:1.2;margin:12px 0 14px;}
+.ch-email .mailp{display:flex;flex-direction:column;gap:6px;margin-bottom:18px;}
+.ch-email .mailp i{height:6px;border-radius:3px;background:#e7e4df;width:100%;}
+.ch-email .mailbtn{background:linear-gradient(90deg,var(--coral),#ff8a3d);color:#fff;text-align:center;padding:11px;border-radius:8px;font-family:"Space Grotesk";font-weight:500;font-size:13px;}
+
+/* MODAL (Netflix-style detail) */
+.modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:24px;}
+.modal.open{display:flex;}
+.modal .scrim{position:absolute;inset:0;background:rgba(5,4,6,.78);backdrop-filter:blur(8px);opacity:0;transition:opacity .4s;}
+.modal.open .scrim{opacity:1;}
+.modal .panel{position:relative;z-index:2;width:min(1040px,100%);max-height:90vh;overflow-y:auto;border-radius:18px;
+  background:#121016;border:1px solid var(--line);transform:translateY(30px) scale(.98);opacity:0;transition:transform .5s cubic-bezier(.2,.7,.2,1),opacity .4s;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;}
+.modal.open .panel{transform:none;opacity:1;}
+.modal .hero{position:relative;height:260px;background-size:cover;background-position:center top;}
+.modal .hero.vid{height:300px;background-size:cover;background-position:center;}
+.modal .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#121016 2%,transparent 60%);}
+.modal .close{position:absolute;top:16px;right:16px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(10,9,11,.6);color:var(--ink);font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s;}
+.modal .close:hover{background:var(--coral);border-color:var(--coral);}
+.modal .body{position:relative;padding:34px 40px 40px;margin-top:-60px;z-index:3;}
+.modal .mcat{font-family:"Space Grotesk";font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--coral);font-weight:400;}
+.modal h3{font-family:"Instrument Serif";font-weight:400;font-size:clamp(28px,4vw,46px);line-height:1.05;margin:10px 0 18px;letter-spacing:-.5px;}
+.modal .lead{color:#d2cfc8;font-size:16px;line-height:1.65;font-weight:300;margin-bottom:24px;}
+.modal .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:26px;}
+.modal .blk .bl{font-family:"Space Grotesk";font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink);font-weight:500;margin-bottom:8px;}
+.modal .blk ul{list-style:none;}
+.modal .blk li{color:var(--muted);font-size:13.5px;line-height:1.6;font-weight:300;padding-left:14px;position:relative;margin-bottom:5px;}
+.modal .blk li::before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:var(--coral);}
+.modal .metrics{display:flex;gap:30px;flex-wrap:wrap;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:24px;}
+.modal .metric .mn{font-family:"Instrument Serif";font-size:34px;line-height:1;color:var(--ink);}
+.modal .metric .ml{font-size:11.5px;color:var(--muted);letter-spacing:.5px;margin-top:5px;}
+.modal .cta{display:inline-flex;align-items:center;gap:8px;background:var(--coral);color:#120a08;font-family:"Space Grotesk";font-weight:500;font-size:14px;padding:12px 22px;border-radius:30px;transition:.2s;}
+.modal .cta:hover{filter:brightness(1.1);}
+@media(max-width:640px){.modal .grid{grid-template-columns:1fr;}.modal .body{padding:28px 24px 32px;}}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}.reveal{opacity:1!important;transform:none!important;}#mesh{opacity:.5;}}
+</style>
+</head>
+<body class="loading">
+
+<canvas id="mesh"></canvas>
+<div class="grain"></div>
+<div class="vignette"></div>
+<div class="cursor" id="cur"></div>
+
+<div class="pre" id="pre"><div class="count" id="count">0</div></div>
+
+<nav>
+  <div class="brand">PIETRO STADNIK</div>
+  <div class="menu"><a href="#work">Work</a><a href="#reels">Reels</a><a href="#about">About</a><a href="#contact">Contact</a></div>
+</nav>
+
+<header class="hero wrap" id="top">
+  <div class="kick">Content Director · Creator · Editor</div>
+  <h1 class="name" id="nm">Pietro<span class="sur">Stadnik</span></h1>
+  <div class="tag" id="tag">I create engaging content for the right niche.</div>
+  <p class="sub" id="sub">Short-form video, social, copywriting and design, scripted, shot, edited and shipped by one person. The reels below reached 166% above the channel average.</p>
+  <div class="scroll" id="scr">SCROLL ↓</div>
+</header>
+
+<section class="stats-sec" id="stats">
+  <div class="wrap">
+    <div class="label">By the numbers</div>
+    <div class="stats-wrap">
+      <div class="stat g"><div class="n">+166<span class="u">%</span></div><div class="l">above the channel's average views</div></div>
+      <div class="stat v"><div class="n">150<span class="u">k</span></div><div class="l">blog impressions in 12 months</div></div>
+      <div class="stat c"><div class="n">13.7<span class="u">k</span></div><div class="l">organic clicks from search</div></div>
+      <div class="stat"><div class="n" style="letter-spacing:2px;">EN&nbsp;·&nbsp;PT&nbsp;·&nbsp;IT</div><div class="l">trilingual · near-native English</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="reels" class="wrap">
+  <div class="label">Selected reels</div>
+  <h2 class="h2 reveal">Produced <span class="it">end to end</span></h2>
+  <p class="sub reveal" style="margin:24px 0 72px;max-width:560px;color:var(--muted);">Concept, on-camera, editing and motion, all mine, at KOPER ERP. Click any reel to watch on Instagram.</p>
+  <div class="reels">
+    <div class="reel reveal" data-key="r1" data-cur><span class="idx">01</span><span class="viewmore">Watch →</span><span class="glow"></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="t">AI in video production</span><span class="d">Integrating AI into the workflow, kept on-brand.</span><span class="chips"><span>AI workflow</span><span>editing</span></span></div>
+    <div class="reel reveal" data-key="r2" data-cur><span class="idx">02</span><span class="viewmore">Watch →</span><span class="glow"></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="t">Office trend</span><span class="d">A trend adapted with the team, native to the feed.</span><span class="chips"><span>trend</span><span>on-camera</span></span></div>
+    <div class="reel reveal" data-key="r3" data-cur><span class="idx">03</span><span class="viewmore">Watch →</span><span class="glow"></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="t">Humor + AI</span><span class="d">Humor and AI, written to land in the first second.</span><span class="chips"><span>humor</span><span>hook</span></span></div>
+    <div class="reel reveal" data-key="r4" data-cur><span class="idx">04</span><span class="viewmore">Watch →</span><span class="glow"></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="t">Horror teaser</span><span class="d">Cinematic teaser with an AI production test.</span><span class="chips"><span>cinematic</span><span>motion</span></span></div>
+    <div class="reel reveal" data-key="r5" data-cur><span class="idx">05</span><span class="viewmore">Watch →</span><span class="glow"></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="t">On-site tip format</span><span class="d">Educational format shot on a construction site.</span><span class="chips"><span>educational</span><span>format</span></span></div>
+    <div class="reel reveal" data-key="r6" data-cur><span class="idx">06</span><span class="viewmore">Watch →</span><span class="glow"></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="t">Portal do Cliente launch</span><span class="d">Launch content for KOPER's client portal.</span><span class="chips"><span>launch</span><span>campaign</span></span></div>
+    <div class="reel reveal" data-key="r7" data-cur><span class="idx">07</span><span class="viewmore">Watch →</span><span class="glow"></span><span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="t">On-site story</span><span class="d">Field-shot piece grounded in the real routine.</span><span class="chips"><span>on-site</span><span>story</span></span></div>
+  </div>
+</section>
+
+<section id="work" class="wrap">
+  <div class="label">Beyond the feed</div>
+  <h2 class="h2 reveal">The systems <span class="it">around it</span></h2>
+  <p class="sub reveal" style="margin:24px 0 72px;max-width:520px;color:var(--muted);">Content is one layer. I also build the site, the launch and the words.</p>
+  <div class="work">
+    <div class="w big shot reveal" data-key="rebrand" data-cur><div class="wimg" style="background-image:url('img/fb02bb5494.jpg')"></div><div class="wbody"><span class="viewmore">View details →</span><div class="cat">Web · Rebrand</div><div><div class="wt">Institutional website rebrand</div><div class="wd">Rebuilt KOPER's site around its highest-intent search term (ERP for construction), modernizing identity, structure and copy. WordPress / Elementor.</div></div></div></div>
+    <div class="w sm shot reveal" data-key="modules" data-cur><div class="wimg" style="background-image:url('img/94eab82485.jpg')"></div><div class="wbody"><span class="viewmore">View details →</span><div class="cat">Product pages</div><div><div class="wt">Module landing pages</div><div class="wd">Product pages for each KOPER module: engineering, finance, purchasing, quality.</div></div></div></div>
+    <div class="w third shot reveal" data-key="portal" data-cur><div class="wimg" style="background-image:url('img/7fba99b165.jpg')"></div><div class="wbody"><span class="viewmore">View details →</span><div class="cat">Product · Launch</div><div><div class="wt">Portal do Cliente</div><div class="wd">Launch of KOPER's client app: campaign, activation kit, video and store assets.</div></div></div></div>
+    <div class="w third shot reveal" data-key="blog" data-cur><div class="wimg" style="background-image:url('img/83d2c515f0.jpg')"></div><div class="wbody"><span class="viewmore">View details →</span><div class="cat">Editorial · SEO</div><div><div class="wt">Blog &amp; organic search</div><div class="wd">Writing and SEO that moved KOPER from Google's page 5 to pages 2–3 for buyer searches: <span style="color:var(--green)">impressions 783 → 14.2K, avg. position 49 → 25</span> in 12 months.</div></div></div></div>
+    <div class="w third shot reveal" data-key="email" data-cur><div class="wimg" style="background-image:url('img/a131e8c25b.jpg')"></div><div class="wbody"><span class="viewmore">View details →</span><div class="cat">Copy · Landing</div><div><div class="wt">Email &amp; landing pages</div><div class="wd">Conversion copy and lead-gen pages across the funnel.</div></div></div></div>
+  </div>
+
+</section>
+
+<section id="about" class="wrap">
+  <div class="label">About</div>
+  <div class="about">
+    <div class="big reveal">A generalist by design. I move from a <span class="it">hook</span> to a finished <span class="it">edit</span>, from a <span class="it">carousel</span> to a <span class="it">landing page</span>, without handing off. The range is the point.</div>
+    <div class="about-photo reveal" data-cur><img src="img/1c7310169d.jpg" alt="Pietro Stadnik"></div>
+  </div>
+  <div class="about-cards">
+    <div class="acard reveal"><div class="lab">What I do</div><p>Short-form video (script, shoot, edit, motion). Social content and design systems. Copywriting in English and Portuguese. AI-assisted production, judgment first.</p></div>
+    <div class="acard reveal"><div class="lab">Where</div><p>Florianópolis, Brazil. Remote, comfortable with international teams. 2.5 years lived and worked abroad.</p></div>
+    <div class="acard reveal"><div class="lab">Tools</div><p>Adobe Suite · Premiere · Figma · WordPress / Elementor · AI tooling.</p></div>
+  </div>
+</section>
+
+<section id="contact" class="wrap contact">
+  <div class="big reveal">Let's <span class="it">make it.</span></div>
+  <a class="mail reveal" href="mailto:pietrostadnik@gmail.com" data-cur>pietrostadnik@gmail.com</a>
+  <div class="row reveal">
+    <a href="https://www.linkedin.com/in/pietro-stadnik/" target="_blank" rel="noopener" data-cur>LinkedIn</a>
+    <a href="https://www.behance.net/pietrostadnik1" target="_blank" rel="noopener" data-cur>Behance</a>
+    <span>+55 48 99179-0450</span>
+  </div>
+</section>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="scrim" id="scrim"></div>
+  <div class="panel" role="dialog" aria-modal="true">
+    <button class="close" id="mclose" aria-label="Close">×</button>
+    <div class="hero" id="mhero"></div>
+    <div class="body" id="mbody"></div>
+  </div>
+</div>
+
+<footer>Pietro Stadnik · Content &amp; Social, built end to end.</footer>
+
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasGSAP = typeof gsap!=='undefined';
+
+/* ---- animated mesh gradient (blurred blobs, Spotify-Wrapped palette) ---- */
+function initMesh(){
+  const cv=document.getElementById('mesh'); if(!cv) return;
+  const ctx=cv.getContext('2d'); let w,h,dpr;
+  function size(){dpr=Math.min(devicePixelRatio,1.5);w=cv.width=innerWidth*dpr;h=cv.height=innerHeight*dpr;}
+  size(); addEventListener('resize',size);
+  const blobs=[
+    {c:'255,106,61', x:.25,y:.3, r:.55,ax:.00013,ay:.00009,px:0,py:1},
+    {c:'255,46,136', x:.75,y:.35,r:.55,ax:.00010,ay:.00012,px:2,py:4},
+    {c:'255,194,75', x:.6, y:.78,r:.42,ax:.00011,ay:.00008,px:5,py:2},
+    {c:'255,46,136', x:.38,y:.62,r:.32,ax:.00008,ay:.00010,px:1,py:3}
+  ];
+  let scrollY=0; addEventListener('scroll',()=>{scrollY=window.scrollY||0;});
+  function draw(t){
+    ctx.clearRect(0,0,w,h);
+    ctx.globalCompositeOperation='lighter';
+    blobs.forEach(b=>{
+      const x=(b.x + Math.sin(t*b.ax+b.px)*.12)*w;
+      const y=(b.y + Math.cos(t*b.ay+b.py)*.12 + Math.min(scrollY/innerHeight,3)*.04)*h;
+      const r=b.r*Math.min(w,h);
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,'rgba('+b.c+',0.55)');
+      g.addColorStop(1,'rgba('+b.c+',0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  if(!reduce) requestAnimationFrame(draw); else draw(0);
+}
+
+/* cursor */
+const cur=document.getElementById('cur');
+if(matchMedia('(hover:hover)').matches){
+  let cx=innerWidth/2,cy=innerHeight/2,tx=cx,ty=cy;
+  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;});
+  (function loop(){cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;cur.style.left=cx+'px';cur.style.top=cy+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,[data-cur]').forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('big'));el.addEventListener('mouseleave',()=>cur.classList.remove('big'));});
+}
+
+function startReveals(){
+  const els=[...document.querySelectorAll('.reveal')];
+  if(reduce||!('IntersectionObserver'in window)){els.forEach(e=>e.classList.add('in'));return;}
+  const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:.12});
+  els.forEach(e=>{io.observe(e);const r=e.getBoundingClientRect();if(r.top<innerHeight*.95)e.classList.add('in');});
+}
+function heroIntro(){
+  if(!hasGSAP||reduce)return;
+  try{
+    gsap.from('.hero .kick',{y:16,opacity:0,duration:.7,ease:'power3.out'});
+    gsap.from('#nm',{y:40,opacity:0,duration:1.1,ease:'power4.out',delay:.05});
+    gsap.from('#tag',{y:20,opacity:0,duration:.8,ease:'power3.out',delay:.3});
+    gsap.from('#sub',{y:16,opacity:0,duration:.8,ease:'power2.out',delay:.45});
+    gsap.from('#scr',{opacity:0,duration:.6,delay:.65});
+  }catch(e){}
+}
+/* scroll: pin stats, stagger the numbers in while pinned */
+function startScroll(){
+  if(!hasGSAP||reduce)return;
+  try{
+    gsap.registerPlugin(ScrollTrigger);
+    const st=gsap.timeline({scrollTrigger:{trigger:'#stats',start:'top top',end:'+=90%',pin:true,scrub:.5}});
+    st.from('#stats .stat',{opacity:0,y:50,stagger:.18,duration:.8,ease:'power2.out'},0)
+      .to({},{duration:.4},'>');
+  }catch(e){}
+}
+
+/* reels: first click highlights, second click opens */
+const DETAILS={"reels": {"r1": {"cat": "Reel \u00b7 AI workflow", "t": "AI in video production", "url": "https://www.instagram.com/reel/Dfm3b8Ox3hs/", "lead": "An experiment bringing AI into the production pipeline without losing the brand's voice \u2014 from ideation to the final edit.", "role": ["Concept & script", "Shot and edited", "AI-assisted production", "On-brand finishing"]}, "r2": {"cat": "Reel \u00b7 Trend", "t": "Office trend", "url": "https://www.instagram.com/reel/DdbtbbWDekd/", "lead": "A feed-native trend adapted with the team \u2014 relatable, fast and built to stop the scroll.", "role": ["Trend spotting", "Direction with the team", "On-camera", "Editing"]}, "r3": {"cat": "Reel \u00b7 Humor + AI", "t": "Humor + AI", "url": "https://www.instagram.com/reel/DdKOEbVEbwl/", "lead": "A current trend blending humor and AI, written so the hook lands in the first second.", "role": ["Hook writing", "Concept", "On-camera", "Editing"]}, "r4": {"cat": "Reel \u00b7 Cinematic", "t": "Horror teaser", "url": "https://www.instagram.com/reel/DZYC0uQjJ6F/", "lead": "A cinematic teaser doubling as an AI production test \u2014 mood, pacing and motion.", "role": ["Concept", "AI production test", "Motion & pacing", "Editing"]}, "r5": {"cat": "Reel \u00b7 Educational", "t": "On-site tip format", "url": "https://www.instagram.com/reel/DY2K0E0gaFp/", "lead": "An educational 'tip' format shot on a real construction site \u2014 clear, useful and saveable.", "role": ["Format design", "On-site shooting", "Script", "Editing"]}, "r6": {"cat": "Reel \u00b7 Product launch", "t": "Portal do Cliente launch", "url": "https://www.instagram.com/reel/DfSUN4QjMe5/", "lead": "Launch content for KOPER's client app, made to convert the announcement into downloads.", "role": ["Launch concept", "On-camera", "Editing", "Campaign fit"]}, "r7": {"cat": "Reel \u00b7 Storytelling", "t": "On-site story", "url": "https://www.instagram.com/reel/DZJDLrOE0Xi/", "lead": "A field-shot piece grounded in the real construction routine.", "role": ["Concept", "On-site shooting", "Story structure", "Editing"]}}, "cards": {"rebrand": {"cat": "Web \u00b7 Rebrand", "t": "Institutional website rebrand", "lead": "KOPER\u2019s old site buried the offer under a generic hero and a long pricing wall. I rebuilt it around the one term buyers actually search \u2014 \"ERP for construction\" \u2014 and rewrote the whole narrative: clearer promise, social proof up top, and a single path to the demo. New identity, new structure, new copy, built in WordPress / Elementor.", "role": ["Positioning & messaging", "Full copywriting (hero to FAQ)", "Information architecture", "Visual identity & layout", "Build in WordPress / Elementor"], "impact": ["Offer legible in the first screen", "Ranks on page 2-3 for high-intent searches", "One clear conversion path to the demo", "A base the module & campaign pages extend"], "metrics": [["page 5 \u2192 2-3", "Google ranking for buyer terms"], ["+166%", "clearer path to demo (fewer steps)"], ["1", "search term the whole page is built on"]], "url": "https://koper.com.br", "cta": "Visit the live site", "heroHTML": "<div class=\"caseHero ch-web3\"><div class=\"w3-bg\"></div><div class=\"w3-row\"><figure class=\"w3-item\"><div class=\"w3-tag\">Antes</div><div class=\"w3-shot cold\"><img src=\"img/5661d62a16.jpg\" alt=\"\"></div></figure><div class=\"w3-arrow\">&#8594;</div><figure class=\"w3-item\"><div class=\"w3-tag hot\">Depois</div><div class=\"w3-shot warm\"><img src=\"img/c0b11c8619.jpg\" alt=\"\"></div></figure></div></div>"}, "modules": {"cat": "Product pages", "t": "Module landing pages", "img": "img/94eab82485.jpg", "lead": "Product landing pages for each KOPER module \u2014 engineering, finance, purchasing and quality \u2014 each one structured to explain the module and drive a trial.", "role": ["Page structure per module", "Copywriting & CTAs", "Visual system in Elementor", "Conversion variants"], "impact": ["Consistent product narrative", "Dedicated page per buyer need"], "metrics": [["4+", "modules covered"], ["197", "views on top module"]], "url": "https://koper.com.br/modulo-engenharia/", "cta": "See a module page"}, "portal": {"cat": "Product \u00b7 Launch", "t": "Portal do Cliente launch", "lead": "KOPER turned the client area into a mobile app, and I ran the launch end to end: a 15-day campaign (D1 on Oct 21) with the briefing, the logo direction sent to the agency, two launch films, feed, WhatsApp and Stories pieces, an animated e-mail, the app-screen tour and the App Store / Google Play assets \u2014 all under one message: \"your property now fits in your pocket.\"", "role": ["Launch briefing & strategy", "Logo direction briefed to the agency", "Campaign concept & copy", "Feed, WhatsApp, Stories & animated e-mail", "App-tour, films & store assets"], "impact": ["One message across every channel", "App explained screen by screen", "Ready-to-send activation kit for the team", "Download-driving launch, not just an announcement"], "metrics": [["15 days", "launch campaign window"], ["13", "app screens shown tela a tela"], ["2", "launch films (vertical + horizontal)"]], "url": "https://www.instagram.com/reel/DfSUN4QjMe5/", "cta": "Watch the launch reel", "heroHTML": "<div class=\"caseHero ch-portal4\"><div class=\"p4-bg\"></div><div class=\"p4-logo\"><img src=\"img/74a68b87fd.jpg\" alt=\"Portal do Cliente\"></div><div class=\"p4-wrap\"><figure class=\"p4-app\"><div class=\"p4-phones\"><div class=\"p4-ph a\"><img src=\"img/002efda5d1.jpg\" alt=\"\"></div><div class=\"p4-ph b\"><img src=\"img/cf62600426.jpg\" alt=\"\"></div><div class=\"p4-ph c\"><img src=\"img/e4465648ac.jpg\" alt=\"\"></div></div><figcaption>O aplicativo &middot; 13 telas</figcaption></figure><div class=\"p4-pieces\"><figure class=\"p4-pc\"><div class=\"p4-img\"><img src=\"img/fb3f7cb475.jpg\" alt=\"\"></div><figcaption>Pe\u00e7a de lan\u00e7amento</figcaption></figure><figure class=\"p4-pc\"><div class=\"p4-img\"><img src=\"img/2686f0319b.jpg\" alt=\"\"></div><figcaption>Feed / WhatsApp</figcaption></figure><figure class=\"p4-pc\"><div class=\"p4-img\"><img src=\"img/c537c7e87d.jpg\" alt=\"\"></div><figcaption>Stories</figcaption></figure><figure class=\"p4-pc\"><div class=\"p4-img\"><img src=\"img/d81916c801.gif\" alt=\"\"></div><figcaption>E-mail animado</figcaption></figure></div></div></div>"}, "blog": {"cat": "Editorial \u00b7 SEO", "t": "Blog & organic search", "lead": "I write and optimize KOPER's blog for the construction-tech audience. Over 12 months the site climbed from Google's page 5 to pages 2\u20133 for the searches buyers actually make.", "role": ["Article writing (author byline)", "On-page SEO & keyword targeting", "Editorial planning", "Search Console analysis"], "impact": ["Page 5 \u2192 pages 2\u20133 for buyer searches", "Strategy memo on what converts"], "metrics": [["783 \u2192 14.2K", "impressions (buyer searches)"], ["49 \u2192 25", "avg. Google position"]], "url": "https://koper.com.br/blog/", "cta": "Read the blog", "heroHTML": "<div class=\"caseHero ch-blog2\"><div class=\"b2-bg\"></div><div class=\"b2-grid\"><div class=\"b2-left\"><div class=\"b2-chartcard\"><div class=\"b2-chartlabel\">Impressions \u00b7 Google \u00b7 set to dez</div><svg viewBox=\"0 0 360 150\" xmlns=\"http://www.w3.org/2000/svg\" class=\"seochart\"><defs><linearGradient id=\"ln\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#FF6A3D\"/><stop offset=\"1\" stop-color=\"#FF2E88\"/></linearGradient><linearGradient id=\"ar\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FF6A3D\" stop-opacity=\".35\"/><stop offset=\"1\" stop-color=\"#FF6A3D\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M8,126 L77,115 L146,90 L214,58 L283,36 L352,16 L352,132 L8,132 Z\" fill=\"url(#ar)\"/><path d=\"M8,126 L77,115 L146,90 L214,58 L283,36 L352,16\" fill=\"none\" stroke=\"url(#ln)\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"126\" r=\"2.6\" fill=\"#FFC24B\"/><circle cx=\"77\" cy=\"115\" r=\"2.6\" fill=\"#FFC24B\"/><circle cx=\"146\" cy=\"90\" r=\"2.6\" fill=\"#FFC24B\"/><circle cx=\"214\" cy=\"58\" r=\"2.6\" fill=\"#FFC24B\"/><circle cx=\"283\" cy=\"36\" r=\"2.6\" fill=\"#FFC24B\"/><circle cx=\"352\" cy=\"16\" r=\"2.6\" fill=\"#FFC24B\"/></svg><div class=\"b2-chartfoot\"><b>783 to 14.2K</b><span>in the quarter</span></div></div><div class=\"b2-kpis\"><div class=\"b2-kpi\"><b>49 to 25</b><span>avg. position</span></div><div class=\"b2-kpi\"><b>page 5 to 2-3</b><span>for buyer terms</span></div></div></div><div class=\"b2-right\"><img src=\"img/bb4d64c954.jpg\" alt=\"\"></div></div><div class=\"p2-tag\">SEO \u00b7 content \u00b7 30+ articles \u00b7 authored by Pietro</div></div>"}, "email": {"cat": "Copy \u00b7 Landing", "t": "Email & landing pages", "lead": "Conversion-oriented copy and lead-gen pages across the funnel \u2014 including the 'AI in construction' ebook landing and nurture emails.", "role": ["Landing page copy & build", "Lead-gen forms", "Email campaigns", "A/B-minded structure"], "impact": ["Lead capture across campaigns", "Funnel-wide messaging"], "metrics": [["159", "views on ebook LP"], ["WP", "Elementor Pro builds"]], "url": "https://koper.com.br/ebook-ia/", "cta": "See a landing page", "heroHTML": "<div class=\"caseHero ch-email2\"><div class=\"e2-bg\"></div><div class=\"e2-stage\"><div class=\"e2-lp\"><div class=\"e2-lptop\"><span class=\"e2-brand\">KOPER</span></div><div class=\"e2-lpbody\"><div class=\"e2-lph\">Guia gratuito</div><div class=\"e2-lpsub\">Como a IA transforma o canteiro de obras</div><div class=\"e2-field\"></div><div class=\"e2-field\"></div><div class=\"e2-lpbtn\">Quero o guia</div></div></div><div class=\"e2-mail\"><div class=\"e2-mailtop\"><span class=\"mdot r\"></span><span class=\"mdot y\"></span><span class=\"mdot g\"></span></div><div class=\"e2-mailbody\"><div class=\"e2-brand2\">KOPER</div><div class=\"e2-mh\">Sua obra, mais inteligente</div><div class=\"e2-mp\"><i></i><i></i><i style=\"width:75%\"></i></div><div class=\"e2-mbtn\">Baixar o guia</div></div></div></div><div class=\"p2-tag\">RD Station \u00b7 lead-gen LPs \u00b7 nurture e-mails \u00b7 A/B subjects</div></div>"}}};
+function openModal(d, isVideo){
+  const hero=document.getElementById('mhero'), body=document.getElementById('mbody'), modal=document.getElementById('modal');
+  if(d.heroHTML){
+    hero.className='hero rich';
+    hero.style.backgroundImage='';
+    hero.innerHTML=d.heroHTML;
+    requestAnimationFrame(()=>{ const c=hero.querySelector('.caseHero'); if(c) c.parentElement.classList.add('anim-in'); });
+  } else {
+    hero.className='hero'+(isVideo?' vid':'');
+    hero.innerHTML='';
+    hero.style.backgroundImage = d.img ? "url('"+d.img+"')" : 'linear-gradient(160deg,#1a1620,#0b0a0e)';
+  }
+  let metrics = (d.metrics||[]).map(m=>'<div class="metric"><div class="mn">'+m[0]+'</div><div class="ml">'+m[1]+'</div></div>').join('');
+  let role = (d.role||[]).map(x=>'<li>'+x+'</li>').join('');
+  let impact = (d.impact||[]).map(x=>'<li>'+x+'</li>').join('');
+  let grid='';
+  if(role||impact){
+    grid='<div class="grid">'
+      +(role?'<div class="blk"><div class="bl">What I did</div><ul>'+role+'</ul></div>':'')
+      +(impact?'<div class="blk"><div class="bl">Impact</div><ul>'+impact+'</ul></div>':'')
+      +'</div>';
+  }
+  body.innerHTML='<div class="mcat">'+d.cat+'</div><h3>'+d.t+'</h3><p class="lead">'+d.lead+'</p>'
+    +(metrics?'<div class="metrics">'+metrics+'</div>':'')
+    + grid
+    +(d.url?'<a class="cta" href="'+d.url+'" target="_blank" rel="noopener">'+(d.cta||'Open')+' \u2197</a>':'');
+  modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  const modal=document.getElementById('modal');
+  modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+}
+function initInteractions(){
+  document.querySelectorAll('.w[data-key]').forEach(w=>{
+    w.addEventListener('click',()=>{ const d=DETAILS.cards[w.dataset.key]; if(d) openModal(d,false); });
+  });
+  document.querySelectorAll('.reel[data-key]').forEach(r=>{
+    r.addEventListener('click',()=>{ const d=DETAILS.reels[r.dataset.key]; if(d) openModal(d,true); });
+  });
+  document.getElementById('mclose').addEventListener('click',closeModal);
+  document.getElementById('scrim').addEventListener('click',closeModal);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+}
+
+
+function finish(){
+  const pre=document.getElementById('pre'); if(pre)pre.style.display='none';
+  document.body.classList.remove('loading');
+  initMesh(); heroIntro(); startReveals(); startScroll(); initInteractions();
+}
+const pre=document.getElementById('pre');
+if(reduce||!pre){finish();}
+else{
+  const safety=setTimeout(finish,2400);
+  let n=0;const count=document.getElementById('count');
+  const iv=setInterval(()=>{n+=Math.floor(Math.random()*11)+8;if(n>=100)n=100;if(count)count.textContent=n;
+    if(n>=100){clearInterval(iv);clearTimeout(safety);
+      if(hasGSAP){gsap.to('#pre',{opacity:0,duration:.5,delay:.15,onComplete:finish});}else{setTimeout(finish,180);}
+    }},60);
+}
+</script>
+</body>
+</html>
